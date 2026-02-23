@@ -19,38 +19,27 @@ interface ApprovalItem {
 
 export default function ApprovalsPage() {
   const router = useRouter();
-  const [items, setItems] = useState<ApprovalItem[]>([
-    {
-      id: "DRAFT_001",
-      title: "LinkedIn Post: AI Trends 2024",
-      type: "linkedin",
-      status: "pending_approval",
-      date: "2024-02-23",
-      content: "Excited to share insights on the latest AI trends transforming the industry...",
-    },
-    {
-      id: "DRAFT_002",
-      title: "Email Reply: Partnership Proposal",
-      type: "email",
-      status: "pending_approval",
-      date: "2024-02-23",
-      content: "Thank you for reaching out. We're interested in exploring this partnership...",
-    },
-    {
-      id: "DRAFT_003",
-      title: "LinkedIn Post: Product Launch",
-      type: "linkedin",
-      status: "pending_approval",
-      date: "2024-02-22",
-      content: "Big news! We're launching our new product next week. Stay tuned for updates...",
-    },
-  ]);
+  const [items, setItems] = useState<ApprovalItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const auth = localStorage.getItem("authenticated");
     if (!auth) {
       router.push("/");
+      return;
     }
+
+    // Fetch real data from API
+    fetch('/api/vault/pending')
+      .then(res => res.json())
+      .then(data => {
+        setItems(data.pendingApproval || []);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error('Error fetching approval items:', error);
+        setLoading(false);
+      });
   }, [router]);
 
   const handleApprove = (id: string) => {
@@ -72,6 +61,15 @@ export default function ApprovalsPage() {
   const getColor = (type: string) => {
     return type === "email" ? "cyan" : "blue";
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center">
+        <ParticlesBackground />
+        <div className="text-cyan-400 text-xl">Loading approval items...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen relative">

@@ -19,54 +19,27 @@ interface PendingItem {
 
 export default function PendingPage() {
   const router = useRouter();
-  const [items, setItems] = useState<PendingItem[]>([
-    {
-      id: "EMAIL_19bdd230636fdf29",
-      title: "Project Update Request",
-      type: "email",
-      status: "needs_action",
-      date: "2024-02-23",
-      preview: "Need response about Q1 deliverables...",
-    },
-    {
-      id: "EMAIL_19c25ecc4187ae90",
-      title: "Meeting Confirmation",
-      type: "email",
-      status: "needs_action",
-      date: "2024-02-23",
-      preview: "Please confirm your availability for...",
-    },
-    {
-      id: "WHATSAPP_001",
-      title: "Client Follow-up",
-      type: "whatsapp",
-      status: "needs_action",
-      date: "2024-02-23",
-      preview: "Waiting for proposal feedback...",
-    },
-    {
-      id: "EMAIL_19c30cb43bf54141",
-      title: "Invoice Approval",
-      type: "email",
-      status: "needs_action",
-      date: "2024-02-22",
-      preview: "Please review and approve invoice #1234...",
-    },
-    {
-      id: "EMAIL_19c394047b1f866c",
-      title: "Team Sync Request",
-      type: "email",
-      status: "needs_action",
-      date: "2024-02-22",
-      preview: "Schedule weekly team sync meeting...",
-    },
-  ]);
+  const [items, setItems] = useState<PendingItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const auth = localStorage.getItem("authenticated");
     if (!auth) {
       router.push("/");
+      return;
     }
+
+    // Fetch real data from API
+    fetch('/api/vault/pending')
+      .then(res => res.json())
+      .then(data => {
+        setItems(data.needsAction || []);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error('Error fetching pending items:', error);
+        setLoading(false);
+      });
   }, [router]);
 
   const getIcon = (type: string) => {
@@ -76,6 +49,15 @@ export default function PendingPage() {
   const getColor = (type: string) => {
     return type === "email" ? "cyan" : "green";
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center">
+        <ParticlesBackground />
+        <div className="text-cyan-400 text-xl">Loading pending items...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen relative">

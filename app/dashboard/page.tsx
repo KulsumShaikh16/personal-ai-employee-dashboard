@@ -13,16 +13,32 @@ export default function DashboardPage() {
   const [stats, setStats] = useState({
     watchersActive: 2,
     watchersTotal: 2,
-    pendingActions: 5,
-    pendingApprovals: 3,
-    recentActivity: 12,
+    pendingActions: 0,
+    pendingApprovals: 0,
+    recentActivity: 0,
   });
+  const [recentActivities, setRecentActivities] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const auth = localStorage.getItem("authenticated");
     if (!auth) {
       router.push("/");
+      return;
     }
+
+    // Fetch real data from API
+    fetch('/api/vault/stats')
+      .then(res => res.json())
+      .then(data => {
+        setStats(data.stats);
+        setRecentActivities(data.recentActivity);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error('Error fetching stats:', error);
+        setLoading(false);
+      });
   }, [router]);
 
   const statCards = [
@@ -56,12 +72,14 @@ export default function DashboardPage() {
     },
   ];
 
-  const recentActivities = [
-    { type: "email", message: "New email from John Doe", time: "2 min ago", status: "pending" },
-    { type: "linkedin", message: "LinkedIn post scheduled", time: "15 min ago", status: "approved" },
-    { type: "whatsapp", message: "WhatsApp message received", time: "1 hour ago", status: "action" },
-    { type: "email", message: "Email draft created", time: "2 hours ago", status: "pending" },
-  ];
+  if (loading) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center">
+        <ParticlesBackground />
+        <div className="text-cyan-400 text-xl">Loading vault data...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen relative">
